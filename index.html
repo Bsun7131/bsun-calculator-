@@ -1,0 +1,334 @@
+<!--
+  Bsun Calculator
+  Copyright © Bisan 2026
+  All rights reserved.
+-->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Bsun Calculator</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .calculator {
+      width: 320px;
+      background: #1c1c1c;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.5);
+    }
+
+    .app-title {
+      color: white;
+      text-align: center;
+      font-size: 26px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .display {
+      width: 100%;
+      height: 90px;
+      background: #000;
+      color: white;
+      font-size: 42px;
+      text-align: right;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      overflow-x: auto;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      height: 65px;
+      border: none;
+      border-radius: 12px;
+      font-size: 24px;
+      cursor: pointer;
+      background: #333;
+      color: white;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background: #444;
+    }
+
+    .operator {
+      background: #ff9500;
+    }
+
+    .operator:hover {
+      background: #ffaa2a;
+    }
+
+    .equals {
+      background: #28a745;
+    }
+
+    .equals:hover {
+      background: #34c759;
+    }
+
+    .clear {
+      background: #d9534f;
+    }
+
+    .clear:hover {
+      background: #ff6b66;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="calculator">
+
+    <div class="app-title">
+      Bsun Calculator
+    </div>
+
+    <div id="display" class="display">
+      0
+    </div>
+
+    <div class="buttons">
+
+      <button class="clear" onclick="clearDisplay()">C</button>
+      <button onclick="backspace()">⌫</button>
+      <button class="operator" onclick="setOperator('/')">÷</button>
+      <button class="operator" onclick="setOperator('*')">×</button>
+
+      <button onclick="appendNumber('7')">7</button>
+      <button onclick="appendNumber('8')">8</button>
+      <button onclick="appendNumber('9')">9</button>
+      <button class="operator" onclick="setOperator('-')">−</button>
+
+      <button onclick="appendNumber('4')">4</button>
+      <button onclick="appendNumber('5')">5</button>
+      <button onclick="appendNumber('6')">6</button>
+      <button class="operator" onclick="setOperator('+')">+</button>
+
+      <button onclick="appendNumber('1')">1</button>
+      <button onclick="appendNumber('2')">2</button>
+      <button onclick="appendNumber('3')">3</button>
+      <button class="equals" onclick="calculate()">=</button>
+
+      <button class="zero" onclick="appendNumber('0')">0</button>
+      <button onclick="appendDecimal()">.</button>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    const display = document.getElementById("display");
+
+    let firstNumber = null;
+    let currentOperator = null;
+    let waitingForSecondNumber = false;
+
+    function appendNumber(number) {
+
+      if (
+        display.innerText === "0" ||
+        waitingForSecondNumber
+      ) {
+        display.innerText = number;
+        waitingForSecondNumber = false;
+      }
+      else {
+        display.innerText += number;
+      }
+    }
+
+    function appendDecimal() {
+
+      if (waitingForSecondNumber) {
+        display.innerText = "0.";
+        waitingForSecondNumber = false;
+        return;
+      }
+
+      if (!display.innerText.includes(".")) {
+        display.innerText += ".";
+      }
+    }
+
+    function clearDisplay() {
+
+      display.innerText = "0";
+
+      firstNumber = null;
+      currentOperator = null;
+      waitingForSecondNumber = false;
+    }
+
+    function backspace() {
+
+      if (waitingForSecondNumber) {
+        return;
+      }
+
+      if (display.innerText.length > 1) {
+
+        display.innerText =
+          display.innerText.slice(0, -1);
+      }
+      else {
+
+        display.innerText = "0";
+      }
+    }
+
+    function setOperator(operator) {
+
+      firstNumber =
+        parseFloat(display.innerText);
+
+      currentOperator = operator;
+
+      waitingForSecondNumber = true;
+    }
+
+    function calculate() {
+
+      if (
+        firstNumber === null ||
+        currentOperator === null
+      ) {
+        return;
+      }
+
+      const secondNumber =
+        parseFloat(display.innerText);
+
+      let result = 0;
+
+      switch (currentOperator) {
+
+        case "+":
+          result =
+            firstNumber + secondNumber;
+          break;
+
+        case "-":
+          result =
+            firstNumber - secondNumber;
+          break;
+
+        case "*":
+          result =
+            firstNumber * secondNumber;
+          break;
+
+        case "/":
+
+          if (secondNumber === 0) {
+
+            display.innerText = "Error";
+            return;
+          }
+
+          result =
+            firstNumber / secondNumber;
+
+          break;
+      }
+
+      if (Number.isInteger(result)) {
+
+        display.innerText =
+          result.toString();
+      }
+      else {
+
+        display.innerText =
+          parseFloat(
+            result.toFixed(10)
+          ).toString();
+      }
+
+      firstNumber = null;
+      currentOperator = null;
+      waitingForSecondNumber = false;
+    }
+
+    // Keyboard Support
+
+    document.addEventListener("keydown", (event) => {
+
+      const key = event.key;
+
+      if (!isNaN(key)) {
+        appendNumber(key);
+      }
+
+      else if (key === ".") {
+        appendDecimal();
+      }
+
+      else if (
+        key === "+" ||
+        key === "-" ||
+        key === "*" ||
+        key === "/"
+      ) {
+        setOperator(key);
+      }
+
+      else if (
+        key === "Enter" ||
+        key === "="
+      ) {
+        calculate();
+      }
+
+      else if (
+        key === "Backspace"
+      ) {
+        backspace();
+      }
+
+      else if (
+        key === "Escape"
+      ) {
+        clearDisplay();
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
